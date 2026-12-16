@@ -28,6 +28,8 @@ jobs:
         run: |
           node payapp-reconciliation.test.mjs
           node --test tests/*.cjs tests/*.test.js
+      - name: Suite integration database checks (throwaway Postgres 16)
+        run: bash scripts/ci-db.sh
       - name: R1 static release gate
         run: node scripts/r1-static-check.js
       - name: Training Center isolation gate
