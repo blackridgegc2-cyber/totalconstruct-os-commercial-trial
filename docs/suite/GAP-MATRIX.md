@@ -1,5 +1,7 @@
 # TotalConnect gap matrix and readiness (Issue #39) — 16 Dec 2026
 
+**Update (branch `claude/tc-issue-39-slices`):** slices 2–5 moved rows 3, 6, 10 and 18 to **L**. Rows 10 and 18 are now enforced by the database (migration `20261216130000`, tested on Postgres). Weighted readiness rises **0.49 → 0.55**. See the table at the end.
+
 **Basis.**
 - Repository `main` @ `aadfd50` plus branch `claude/tc-issue-39-suite-integration`. Production (Supabase `swabdflpuvhsrqktvbaa`) was **not** accessed.
 - The production base schema (projects, profiles, company_users, project_members, rfis, submittals, form_instances, and the `tc_*` RPCs used by the finance and pay-app screens) is not in this repository. Anything that depends on it is graded "Implemented (unverified)" at best.
@@ -57,3 +59,17 @@ Weights follow the owner's priorities in Issue #39: finance and identity first.
 | **Weighted readiness** | 100% | | **0.32** | **0.49** |
 
 These scores measure evidence, not production readiness. **Production readiness requires the "P" level, which needs the live gates in `HANDOFF-ISSUE-39.md`.**
+
+## After slices 2–5
+| Milestone | Weight | Score |
+|---|---|---|
+| M1 Identity and permissions | 15% | 0.55 |
+| M2 Setup and documents | 10% | 0.55 — row 3: a BI award file in New Project fills only real fields, with sources (browser-tested) |
+| M3 Coordination logs | 10% | 0.55 — row 6: numbered ASI/SK log, numbers never reused, cost/time impact needs a linked change order |
+| M4 Field | 10% | 0.43 — row 10: database-enforced timecard chain and lock (`tc_timecard_action`) |
+| M5 Procurement, contracts, change approvals | 15% | 0.60 |
+| M6 Financial sync | 20% | 0.70 |
+| M7 Portals, signatures, lender tabs | 10% | 0.43 — row 18: lender sees only granted sections (`tc_lender_tabs`); the PM grants them. The full lender package viewer does not exist yet; the dashboard lists only granted sections. |
+| M8 Banking | 5% | 0.40 |
+| M9 Closeout / warranty | 5% | 0.40 |
+| **Weighted readiness** | | **0.55** |
