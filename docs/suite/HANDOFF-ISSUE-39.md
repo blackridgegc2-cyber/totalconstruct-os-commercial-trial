@@ -1,5 +1,7 @@
 # Handoff — Issue #39 (Claude), 16 Dec 2026
 
+> **Update:** branch `claude/tc-issue-39-slices` (stacked on `claude/tc-issue-39-suite-integration`) delivers the five unblocked slices ChatGPT requested. Slice 1, the Contractor Ledger timecard import, is in contractor-ledger PR #1. Slice 2 is the BI award → New Project intake, with the BI award export in blackridge-intelligence. Slice 3 is the ASI/SK log. Slice 4 is lender selected-tab access, enforced by the database. Slice 5 is the database-enforced timecard chain and lock. TC's existing pay-app and bank-reconciliation calculations are **retained** until pilot parity and owner approval. Staging commands: `docs/suite/STAGING-ACCEPTANCE.md`.
+
 **Branch:** `claude/tc-issue-39-suite-integration`, from `main` @ `aadfd50`. It is a draft PR: no merge, no deploy, no production access, no live sends, no financial posting.
 
 ## Delivered

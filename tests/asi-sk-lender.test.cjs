@@ -1,0 +1,40 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+test('ASI/SK: numbering per project and type, never reused, required fields, duplicate architect ref', async () => {
+  const {createEntry, nextNumber, advance, entriesForSheet} = await import('../integrations/suite/asi-sk-log.mjs');
+  const log = [];
+  const base = {projectId: 'p1', title: 'Revise canopy steel', issuedBy: 'Fixture Architect', issuedDate: '2026-12-10', sheets: [{sheet: 's201', revision: '2'}]};
+  log.push(createEntry(log, {...base, type: 'asi', externalRef: 'ASI 1'}, {user: 'pm', id: 'a'}));
+  log.push(createEntry(log, {...base, type: 'SK'}, {user: 'pm', id: 'b'}));
+  log.push(createEntry(log, {...base, type: 'ASI', costImpact: true}, {user: 'pm', id: 'c'}));
+  assert.deepEqual(log.map(e => e.number), ['ASI-001', 'SK-001', 'ASI-002']);
+  assert.equal(nextNumber([{type: 'ASI', number: 'ASI-007', projectId: 'p2'}], 'ASI'), 'ASI-008');
+  assert.equal(createEntry(log, {...base, projectId: 'p2', type: 'ASI'}, {id: 'd'}).number, 'ASI-001', 'numbering is per project');
+  assert.throws(() => createEntry(log, {...base, type: 'ASI', externalRef: 'ASI 1'}), /already logged/);
+  assert.throws(() => createEntry(log, {...base, type: 'ASI', sheets: []}), /sheet/);
+  assert.throws(() => createEntry(log, {...base, type: 'RFI'}), /ASI or SK/);
+  log[0] = advance(log[0], 'void', {user: 'pm', reason: 'Superseded by ASI-002'});
+  assert.equal(createEntry(log, {...base, type: 'ASI'}, {id: 'e'}).number, 'ASI-003', 'voided number not reused');
+  assert.throws(() => advance(log[2], 'incorporated', {user: 'pm'}), /change order/);
+  assert.equal(advance(log[2], 'incorporated', {user: 'pm', changeOrderId: 'CO-4'}).changeOrderId, 'CO-4');
+  assert.throws(() => advance(log[0], 'issued', {}), /Cannot change/);
+  assert.deepEqual(entriesForSheet(log, 'S201').map(e => e.number), ['SK-001', 'ASI-002']);
+});
+test('lender tabs: only granted, known sections are shown; internal sections always withheld', async () => {
+  const {filterPackage, labelsFor} = await import('../integrations/suite/lender-tabs.mjs');
+  const sections = [{tab: 'g702'}, {tab: 'g703'}, {tab: 'lien_waivers'}, {tab: 'budget_internal'}, {tab: 'vendor_invoices'}];
+  const r = filterPackage(sections, ['g702', 'lien_waivers', 'budget_internal']);
+  assert.deepEqual(r.visible.map(s => s.tab), ['g702', 'lien_waivers']); assert.equal(r.withheld, 3);
+  assert.equal(filterPackage(sections, []).visible.length, 0);
+  assert.deepEqual(labelsFor(['g703']).map(l => l.label), ['Continuation sheet (G703)']);
+});
+test('modules are registered and migrations exist with database enforcement', () => {
+  const fs = require('node:fs');
+  const app = fs.readFileSync('api/app.js', 'utf8');
+  for (const m of ['r1-bi-award-intake.js', 'r1-asi-sk-log.js', 'r1-lender-tab-access.js']) assert.ok(app.includes(`'${m}'`), m);
+  assert.ok(fs.readFileSync('r1-cloud.js', 'utf8').includes("'asiSkLog'"));
+  assert.ok(fs.readFileSync('r1-new-project-intake-safe.js', 'utf8').includes('.json'));
+  const sql = fs.readFileSync('supabase/migrations/20261216130000_lender_tabs_and_timecards.sql', 'utf8');
+  assert.ok(sql.includes('tc_timecard_action') && sql.includes('tc_lender_tabs') && sql.includes('enable row level security'));
+  assert.ok(fs.readFileSync('r1-timecards.js', 'utf8').includes("rpc/tc_timecard_action"));
+});

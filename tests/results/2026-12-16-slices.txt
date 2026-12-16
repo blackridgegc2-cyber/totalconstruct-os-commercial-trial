@@ -1,0 +1,155 @@
+# TC slices 2–5 test run — 2026-12-16T02:30:09Z
+# Subtest: blank project fields still require explicit AI approval when review is required
+ok 1 - blank project fields still require explicit AI approval when review is required
+# Subtest: approved values apply only after project-scope validation
+ok 2 - approved values apply only after project-scope validation
+# Subtest: a rejected cloud approval cannot change local contract terms
+ok 3 - a rejected cloud approval cannot change local contract terms
+# Subtest: unauthenticated users cannot access AI or trigger provider calls
+ok 4 - unauthenticated users cannot access AI or trigger provider calls
+# Subtest: missing AI configuration returns explicit failure and authenticated status
+ok 5 - missing AI configuration returns explicit failure and authenticated status
+# Subtest: document request rejects empty, oversized or malformed files
+ok 6 - document request rejects empty, oversized or malformed files
+# Subtest: only supported quoted fields are staged and document instructions stay untrusted
+ok 7 - only supported quoted fields are staged and document instructions stay untrusted
+# Subtest: invalid provider result or incomplete response never becomes extracted data
+ok 8 - invalid provider result or incomplete response never becomes extracted data
+# Subtest: AI Help validates input, filters citations, and sends no project records
+ok 9 - AI Help validates input, filters citations, and sends no project records
+# Subtest: bootstrap normalizes service origin for every module instead of duplicating REST paths
+ok 10 - bootstrap normalizes service origin for every module instead of duplicating REST paths
+# Subtest: ASI/SK: numbering per project and type, never reused, required fields, duplicate architect ref
+ok 11 - ASI/SK: numbering per project and type, never reused, required fields, duplicate architect ref
+# Subtest: lender tabs: only granted, known sections are shown; internal sections always withheld
+ok 12 - lender tabs: only granted, known sections are shown; internal sections always withheld
+# Subtest: modules are registered and migrations exist with database enforcement
+ok 13 - modules are registered and migrations exist with database enforcement
+# Subtest: coordination create uses normalized RPC and exposes saved assignment/reference fields
+ok 14 - coordination create uses normalized RPC and exposes saved assignment/reference fields
+# Subtest: a changed project or login prevents submission from an old form
+ok 15 - a changed project or login prevents submission from an old form
+# Subtest: a late coordination response cannot open a form in a new project
+ok 16 - a late coordination response cannot open a form in a new project
+# Subtest: server denial cannot open a create form
+ok 17 - server denial cannot open a create form
+# Subtest: all supplied CSI rows retain unique eight-digit codes and source provenance
+ok 18 - all supplied CSI rows retain unique eight-digit codes and source provenance
+# Subtest: ambiguous concrete scopes require user selection even when one exact description exists
+ok 19 - ambiguous concrete scopes require user selection even when one exact description exists
+# Subtest: an exact code selects the correct row while keeping its leading zero
+ok 20 - an exact code selects the correct row while keeping its leading zero
+# Subtest: trade aliases find relevant categories without silently assigning them
+ok 21 - trade aliases find relevant categories without silently assigning them
+# Subtest: unknown and empty scopes do not fabricate a code
+ok 22 - unknown and empty scopes do not fabricate a code
+# Subtest: company custom codes participate in the same matching rules
+ok 23 - company custom codes participate in the same matching rules
+# Subtest: cost type follows explicit labor/material wording without changing the category
+ok 24 - cost type follows explicit labor/material wording without changing the category
+# Subtest: failed or unauthorized cloud budget update leaves local budget and review pending
+ok 25 - failed or unauthorized cloud budget update leaves local budget and review pending
+# Subtest: successful import populates canonical visible cost fields and preserves zero forecast
+ok 26 - successful import populates canonical visible cost fields and preserves zero forecast
+# Subtest: Store Only uploads and persists a contract without invoking AI or reading its content
+ok 27 - Store Only uploads and persists a contract without invoking AI or reading its content
+# Subtest: AI scan failure retains the cloud source without applying project terms
+ok 28 - AI scan failure retains the cloud source without applying project terms
+# PASS: server incident IDs, safe response, async sink, redaction, route
+# Subtest: tests/error-middleware.test.js
+ok 8 - tests/error-middleware.test.js
+# Subtest: two independent clients reopen the same canonical budget and retain zero values
+ok 30 - two independent clients reopen the same canonical budget and retain zero values
+# Subtest: an old project response cannot populate the newly selected project
+ok 31 - an old project response cannot populate the newly selected project
+# Subtest: approval sends expected revision and rejects a changed login before local annotation
+ok 32 - approval sends expected revision and rejects a changed login before local annotation
+# Subtest: logout clears server-managed import records from the previous session
+ok 33 - logout clears server-managed import records from the previous session
+# Subtest: refreshing an imported budget retains saved manual budget additions and their selected type
+ok 34 - refreshing an imported budget retains saved manual budget additions and their selected type
+# Subtest: CSV handles BOM, CRLF, escaped quotes and quoted multiline cells
+ok 35 - CSV handles BOM, CRLF, escaped quotes and quoted multiline cells
+# Subtest: money preserves credits and zero, rejects malformed or nonfinite source amounts
+ok 36 - money preserves credits and zero, rejects malformed or nonfinite source amounts
+# Subtest: budget ignores headings and totals, retains explicit zero forecast and revised values
+ok 37 - budget ignores headings and totals, retains explicit zero forecast and revised values
+# Subtest: ambiguous or invalid financial rows fail rather than create invented zero costs
+ok 38 - ambiguous or invalid financial rows fail rather than create invented zero costs
+# Subtest: Playground figures reconcile and populate a five-page unsigned PDF
+ok 39 - Playground figures reconcile and populate a five-page unsigned PDF
+# Subtest: separate preconstruction reconciles outside the construction contract
+ok 40 - separate preconstruction reconciles outside the construction contract
+# Subtest: reject missing SOV, stale summary, overbilling, invalid retainage, manual adjustment and incorrect changes
+ok 41 - reject missing SOV, stale summary, overbilling, invalid retainage, manual adjustment and incorrect changes
+# Subtest: paginate 100+ continuation lines without dropping data
+ok 42 - paginate 100+ continuation lines without dropping data
+# Subtest: previous owner payments reduce the current draw only once
+ok 43 - previous owner payments reduce the current draw only once
+# Subtest: live project loading retains the company used by accounting panels
+ok 44 - live project loading retains the company used by accounting panels
+# Subtest: an account with no authorized projects cannot fall back to prior local projects
+ok 45 - an account with no authorized projects cannot fall back to prior local projects
+# Subtest: session and project switches immediately invalidate scoped permissions
+ok 46 - session and project switches immediately invalidate scoped permissions
+# Subtest: late responses cannot overwrite a newer session
+ok 47 - late responses cannot overwrite a newer session
+# Subtest: expired or failed refreshes deny cached grants and accept revocation
+ok 48 - expired or failed refreshes deny cached grants and accept revocation
+# Subtest: logout during an in-flight request does not block subsequent login
+ok 49 - logout during an in-flight request does not block subsequent login
+# Subtest: complete scoped permissions replace global role defaults and preserve explicit denial
+ok 50 - complete scoped permissions replace global role defaults and preserve explicit denial
+# Subtest: legacy additive replies can also remove a base permission explicitly
+ok 51 - legacy additive replies can also remove a base permission explicitly
+# Subtest: BI award → TC intake draft: carries only real fields and verified/published contacts
+ok 52 - BI award → TC intake draft: carries only real fields and verified/published contacts
+# Subtest: TC state → snapshot: only this project, executed commitments and approved change orders
+ok 53 - TC state → snapshot: only this project, executed commitments and approved change orders
+# Subtest: unauthenticated → 401; ledger not configured → 503 and nothing sent
+ok 54 - unauthenticated → 401; ledger not configured → 503 and nothing sent
+# Subtest: non-manager is refused by the database before anything reaches the ledger
+ok 55 - non-manager is refused by the database before anything reaches the ledger
+# Subtest: snapshot for a different project is rejected
+ok 56 - snapshot for a different project is rejected
+# Subtest: manager sync writes the ledger, records links, and a retried request with the same key is a replay
+ok 57 - manager sync writes the ledger, records links, and a retried request with the same key is a replay
+# Subtest: ids: deterministic, prefixed, and BI-origin ledger IDs are recognised
+ok 58 - ids: deterministic, prefixed, and BI-origin ledger IDs are recognised
+# Subtest: validation never invents contract data; it reports what is missing
+ok 59 - validation never invents contract data; it reports what is missing
+# Subtest: mapping preserves ledger-only fields and never drops or silently re-values billed SOV lines
+ok 60 - mapping preserves ledger-only fields and never drops or silently re-values billed SOV lines
+# Subtest: push is idempotent and an approved ledger change order is never regressed by TC
+ok 61 - push is idempotent and an approved ledger change order is never regressed by TC
+# Subtest: carry-forward check flags a certified app whose previous certificates do not match
+ok 62 - carry-forward check flags a certified app whose previous certificates do not match
+# Subtest: LIVE-LOCAL: push to a real Contractor Ledger server, conflicts, permissions and certified read-back
+ok 63 - LIVE-LOCAL: push to a real Contractor Ledger server, conflicts, permissions and certified read-back
+# Subtest: validation: required fields, positive hours, 24-hour cap
+ok 64 - validation: required fields, positive hours, 24-hour cap
+# Subtest: approval chain: foreman submits, PM approves, nobody approves their own, approved is locked
+ok 65 - approval chain: foreman submits, PM approves, nobody approves their own, approved is locked
+# Subtest: duplicate-entry guard: more than 24h per employee per day across projects
+ok 66 - duplicate-entry guard: more than 24h per employee per day across projects
+# Subtest: pay-period export: approved only, grouped by employee and project/cost code, exported once
+ok 67 - pay-period export: approved only, grouped by employee and project/cost code, exported once
+# Subtest: UI modules are injected and timecards are cloud-synced per project
+ok 68 - UI modules are injected and timecards are cloud-synced per project
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1371.328702
+applied 00_tc_ci_stubs.sql
+applied 20261216120000_suite_integration_links.sql
+applied 20261216130000_lender_tabs_and_timecards.sql
+tables: 9 · RLS-disabled tables: 2
+Lender tabs and timecards: all checks passed
+Suite links: all checks passed
+## Browser smoke
+{"loader":"function","ledger":true,"timecards":true,"suite":true,"libLoads":true,"snapLoads":true,"timecardPanel":true,"flow":"approved","lockedMsg":"Only draft or returned timecards can be submitted","ledgerPanel":true,"snapshotProject":"p1","asi":true,"asiPanel":true,"asiNumbers":["ASI-001","ASI-002"],"asiBlocked":true,"bi":{"name":"Kingsland Precon (synthetic)","address":"1 Main, Kingsland, TX","owner":"Fixture Owner","contract":"","contacts":1,"refNote":true},"lender":true}
+page errors: none

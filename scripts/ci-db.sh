@@ -14,7 +14,7 @@ trap 'run "$BIN/pg_ctl -D $TMP/data -m fast stop >/dev/null" || true; rm -rf "$T
 P=("$BIN/psql" -h "$TMP" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
 "${P[@]}" -c "create database ci" >/dev/null
 # Only migrations whose base tables are stubbed are applied (others depend on production-only tables).
-for f in "$ROOT"/supabase/ci/*.sql ${CI_MIGRATIONS:-"$ROOT"/supabase/migrations/20261216120000_suite_integration_links.sql}; do
+for f in "$ROOT"/supabase/ci/*.sql ${CI_MIGRATIONS:-$ROOT/supabase/migrations/20261216120000_suite_integration_links.sql $ROOT/supabase/migrations/20261216130000_lender_tabs_and_timecards.sql}; do
   "${P[@]}" -d ci -f "$f" >/dev/null 2>"$TMP/err" || { echo "FAIL $(basename "$f")"; grep -E 'ERROR' "$TMP/err" | head -3; exit 1; }
   echo "applied $(basename "$f")"
 done

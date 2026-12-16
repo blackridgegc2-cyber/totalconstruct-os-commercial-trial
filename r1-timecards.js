@@ -1,7 +1,8 @@
 /* Crew timecards with foreman → PM approval and a pay-period export for Contractor Ledger payroll
    (Issue #39). Rules live in /integrations/suite/timecards.mjs. Entries are project-scoped
    (state.timecards, synced by r1-cloud.js). Approved entries are locked; corrections are new entries.
-   Note: the approval lock is enforced in the app; a server-side lock is listed as remaining work. */
+   When migration 20261216130000 is deployed, writes go through tc_timecard_action and the database
+   enforces the approval chain and lock; until then the same rules are enforced in the app. */
 (() => {
   'use strict';
   if (window.tcTimecards) return;
@@ -12,7 +13,24 @@
   const proj = () => (typeof window.currentProject === 'function' ? window.currentProject() : null);
   const save = msg => { try { window.save?.(msg, 'Timecards'); } catch (e) { console.warn(e); } };
   const id = () => globalThis.crypto?.randomUUID?.() || 'tc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // Database-enforced path (migration 20261216130000): when the tc_timecard_action RPC is deployed, every
+  // write goes through it and the approval lock is enforced by the server. Otherwise the app-side rules apply.
+  const cfg = () => window.__TC_SUPABASE__ || {};
+  const root = () => String(cfg().url || '').replace(/\/+$/, '').replace(/\/(rest\/v1|auth\/v1)$/i, '') + '/rest/v1/';
+  const tok = () => window.tcAuth?.getAccessToken?.() || localStorage.getItem('tc_access_token') || '';
+  let cloudState = 'unknown'; // unknown | on | off
+  async function cloud(action, entryId, data = {}) {
+    if (cloudState === 'off' || !cfg().url || !tok()) return null;
+    const r = await fetch(root() + 'rpc/tc_timecard_action', {method: 'POST', headers: {apikey: cfg().key || '', Authorization: 'Bearer ' + tok(), 'Content-Type': 'application/json'}, body: JSON.stringify({p_action: action, p_id: entryId || null, p_data: data})});
+    const j = await r.json().catch(() => null);
+    if (r.status === 404 || j?.code === 'PGRST202') { cloudState = 'off'; return null; }
+    if (!r.ok) throw Error(j?.message || 'Timecard request failed');
+    cloudState = 'on'; return j;
+  }
+  const fromRow = r => ({id: r.id, projectId: r.project_id, employee: r.employee_name, employeeId: r.employee_ref, date: String(r.work_date).slice(0, 10), costCode: r.cost_code, regular: Number(r.regular_hours), overtime: Number(r.overtime_hours), notes: r.notes || '', status: r.status, submittedBy: r.submitted_by, approvedBy: r.approved_by, rejectReason: r.reject_reason, exportBatch: r.export_batch, server: true});
+  const upsertLocal = e => { const s = st(); const i = s.timecards.findIndex(x => x.id === e.id); if (i < 0) s.timecards.push(e); else s.timecards[i] = e; save('Timecard ' + e.status); return e; };
   async function act(entryId, action, reason) {
+    { const cur = st().timecards.find(e => e.id === entryId); if (cur?.server) { const row = await cloud(action, entryId, {reason}); if (row) return upsertLocal(fromRow(row)); } }
     const {transition, dailyOverlaps} = await lib(); const s = st(); const i = s.timecards.findIndex(e => e.id === entryId);
     if (i < 0) throw Error('Timecard not found');
     const next = transition(s.timecards[i], action, {...me(), reason});
@@ -24,12 +42,21 @@
     const {validateEntry} = await lib(); const p = proj(); if (!p?.id) throw Error('Open a project first.');
     const e = {id: id(), projectId: p.id, project: p.name, employee: form.employee, employeeId: form.employeeId || null, date: form.date, costCode: form.costCode, regular: Number(form.regular || 0), overtime: Number(form.overtime || 0), notes: form.notes || '', status: 'draft', createdBy: me().user, createdAt: new Date().toISOString()};
     const errs = validateEntry(e); if (errs.length) throw Error(errs.join('; '));
+    const row = await cloud('create', null, {project_id: e.projectId, employee_name: e.employee, employee_ref: e.employeeId, work_date: e.date, cost_code: e.costCode, regular_hours: e.regular, overtime_hours: e.overtime, notes: e.notes, client_request_id: e.id});
+    if (row) return upsertLocal(fromRow(row));
     st().timecards.push(e); save('Timecard added'); return e;
   }
   async function exportPeriod(from, to) {
     const {exportBatch} = await lib(); const p = proj(); const s = st();
     const mine = s.timecards.filter(e => String(e.projectId) === String(p?.id));
-    const {batch, entries} = exportBatch(mine, {from, to, batchId: id()});
+    const batchId = id(); let failed = 0;
+    // Server-held timecards are marked exported first; any that the server refuses are left out of this batch
+    // (they stay approved and go in the next export), so hours are never lost or paid twice.
+    const pool = [];
+    for (const e of mine) { if (!(e.server && e.status === 'approved' && e.date >= from && e.date <= to && !e.exportBatch)) { pool.push(e); continue; } try { const row = await cloud('export', e.id, {batch_id: batchId}); if (row) pool.push({...e, status: 'approved', exportBatch: null}); else { failed++; pool.push({...e, status: 'held'}); } } catch (x) { failed++; pool.push({...e, status: 'held'}); } }
+    const {batch, entries: out} = exportBatch(pool, {from, to, batchId});
+    const entries = out.map(e => e.status === 'held' ? {...e, status: 'approved'} : e);
+    if (failed) batch.serverRefused = failed;
     if (!batch.entryIds.length) throw Error('No approved, unexported timecards in that period.' + (batch.pendingApproval ? ` ${batch.pendingApproval} still awaiting approval.` : ''));
     const keep = s.timecards.filter(e => String(e.projectId) !== String(p.id)); s.timecards = [...keep, ...entries]; save('Timecards exported');
     const blob = new Blob([JSON.stringify(batch, null, 2)], {type: 'application/json'}); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = `timecards-${p.name.replace(/[^\w-]+/g, '_')}-${from}-to-${to}.json`; document.body.append(a); a.click(); a.remove();
